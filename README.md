@@ -2,7 +2,7 @@
 
 Boş bir tuval. Ne istediğini yazarsın, yapay zekâ kutusunu önerir, beğenirsen tuvale sabitlersin. Zamanla sana özel bir sayfaya dönüşür.
 
-**Canlı:** https://efe565.github.io/bombos/
+**Canlı:** https://efe565.github.io/bombos/ · **Demo videosu (1 dk):** https://efe565.github.io/bombos/demo.webm
 
 ![Sekiz tür kutunun olduğu dolu tuval](docs/dolu-tuval.png)
 
@@ -70,6 +70,7 @@ npm install
 npx playwright install chromium
 npm test                  # şema, golden set, motor, ızgara, kalıcılık, giriş
 npm run test:e2e          # gerçek tarayıcıda akışlar ve ekran görüntüsü karşılaştırması
+BASE_URL=https://efe565.github.io/bombos/ npm run test:e2e   # aynı testler canlı siteye karşı
 npm run test:golden:live  # golden set'i gerçek Gemini'ye sorar (.env içinde GEMINI_API_KEY gerekir)
 ```
 
@@ -77,13 +78,16 @@ npm run test:golden:live  # golden set'i gerçek Gemini'ye sorar (.env içinde G
 
 | Test | Sonuç |
 |---|---|
-| Birim testleri | 95/95 |
+| Birim testleri | 115/115 |
 | Golden set, kural motoru: şema ve tür | 10/10 |
 | Golden set, kural motoru: tanımın tamamı | 10/10 |
 | Tarayıcı testleri (3'ü ekran görüntüsü) | 24/24 |
+| Aynı tarayıcı testleri, canlı siteye karşı | 24/24 |
 | Golden set, gerçek Gemini | **Henüz çalıştırılmadı**, anahtar gerekiyor |
 
-Kural motorunun 10/10 alması beklenir, çünkü kurallar bu tür cümleler için yazıldı. Yapay zekânın başarısını ölçen test `test:golden:live`'dır; sonucu `tests/golden-live.md` dosyasına yazar. Tarayıcı testlerinde Gemini ve hava durumu yanıtları taklittir.
+Kural motorunun 10/10 alması beklenir, çünkü kurallar bu tür cümleler için yazıldı. Yapay zekânın başarısını ölçen test `test:golden:live`'dır; sonucu `tests/golden-live.md` dosyasına yazar. Tarayıcı testlerinde, canlı siteye karşı koşarken de, Gemini ve hava durumu yanıtları taklittir.
+
+Demo videosu `scripts/demo-video.ts` ile çekildi: uygulamayı gerçek tarayıcıda kullanır, hava durumu gerçek servisten gelir. Kayıt anahtarsız moddadır; altyazılar ve imleç yalnızca kayda eklenmiştir.
 
 ### Determinizm
 

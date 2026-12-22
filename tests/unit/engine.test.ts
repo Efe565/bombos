@@ -130,6 +130,32 @@ describe("kural motoru: düzenleme ve sorular", () => {
     expect(askLocal(text, ctx({ boxes: withChart })).action).toBe("create");
     expect(askLocal("grafiği çizgi yap", ctx({ boxes: withChart }))).toMatchObject({ action: "update", id: "k3", box: { chartKind: "line" } });
   });
+  it.each([
+    ["Final sınavım 15 ocakta", { type: "countdown", title: "Final sınavı", target: "2027-01-15T00:00" }],
+    ["Vize haftası 12 Nisan'da", { type: "countdown", title: "Vize sınavı", target: "2027-04-12T00:00" }],
+    ["bugün yapacaklarım: spor, ders, market", { type: "todo", title: "Bugün yapılacaklar", items: [{ text: "Spor" }, { text: "Ders" }, { text: "Market" }] }],
+    ["Haftalık harcamalarım: yemek 500, ulaşım 200, kira 3000", { type: "chart", title: "Haftalık harcamalarım", data: [{ value: 500 }, { value: 200 }, { value: 3000 }] }],
+    ["yarın İzmir'de yağmur yağacak mı", { type: "weather", city: "İzmir" }],
+    ["30 dakika sayaç kur", { type: "timer", minutes: 30 }],
+    ["ders programı yap", { type: "todo", title: "Ders programı", items: [] }],
+    ["saat kaç", { type: "clock" }],
+    ["Not: 15 Ocak'ta kira günü", { type: "note", text: "15 Ocak'ta kira günü" }],
+  ])("farklı söyleyiş: %s", (text, expected) => expect(askLocal(text, ctx())).toMatchObject({ action: "create", box: expected }));
+  it.each([
+    ["bugün yapacaklarım: rapor yaz, spor, kitapları götür", { type: "todo", items: [{ text: "Rapor yaz" }, { text: "Spor" }, { text: "Kitapları götür" }] }],
+    ["Not al: hava güzel, listeyi sil", { type: "note", color: "yellow", text: "Hava güzel, listeyi sil" }],
+    ["Yapılacaklar: grafik ödevi, alışveriş, sarı dosyayı kaldır", { type: "todo", title: "Yapılacaklar", color: "paper" }],
+    ["Final sınavım 15 Ocak 14:30", { type: "countdown", target: "2027-01-15T14:30" }],
+    ["https://a.com, https://b.com", { type: "link", links: [{ url: "https://a.com" }, { url: "https://b.com" }] }],
+  ])("iki noktadan sonrası komut sayılmaz: %s", (text, expected) => expect(ask(text)).toMatchObject({ action: "create", box: expected }));
+  it("tarihsiz etkinlikte günü sorar", () => expect(askLocal("Mezuniyetime ne kadar var", ctx()).action).toBe("ask"));
+  it.each([
+    ["listeyi sağa al", { action: "move", id: "k2", x: 7 }],
+    ["geri sayımı daha büyük yap", { action: "resize", id: "k1", w: 5, h: 4 }],
+    ["sayacı sil", { action: "delete", id: "k1" }],
+    ["final sınavını 20 Ocak yap", { action: "update", id: "k1", box: { target: "2027-01-20T09:00" } }],
+    ["Yılbaşına 1 Ocak geri sayımı koy", { action: "create", box: { title: "Yılbaşı" } }],
+  ])("farklı söyleyişle düzenleme: %s", (text, expected) => expect(ask(text)).toMatchObject(expected));
   describe("seçili kutu", () => {
     const weather = box("k3", { type: "weather", title: "İzmir hava durumu", city: "İzmir" }, 0, 4);
     const timer = box("k4", { type: "timer", title: "Pomodoro", minutes: 25 }, 4, 4);

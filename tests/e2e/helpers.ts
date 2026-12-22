@@ -22,7 +22,7 @@ export async function prepare(page: Page) {
 }
 
 export async function register(page: Page, name = "deneme") {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByLabel("Kullanıcı adı").fill(name);
   await page.getByLabel("Parola").fill("deneme-123");
   await page.getByRole("button", { name: "Hesap aç", exact: true }).click();

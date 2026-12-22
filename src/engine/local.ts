@@ -14,6 +14,13 @@ const words = (s: string) => lower(s).match(/[\p{L}\p{N}]+/gu) ?? [];
 const has = (s: string, ...stems: string[]) => stems.some((stem) => new RegExp(`(?<![\\p{L}\\p{N}])${stem}`, "u").test(s));
 const word = (s: string, ...list: string[]) => list.some((w) => new RegExp(`(?<![\\p{L}\\p{N}])${w}(?![\\p{L}\\p{N}])`, "u").test(s));
 
+/** "Not al: süt" → komut ve içerik. 14:30 gibi saatlerdeki iki nokta ayırıcı sayılmaz. */
+function splitColon(text: string): { head: string; body: string } {
+  const m = /(?<!\d)[:：]\s*(\S.*)$|(?<=\d)[:：](?!\d)\s*(\S.*)$/su.exec(text);
+  return m ? { head: text.slice(0, m.index), body: (m[1] ?? m[2] ?? "").trim() } : { head: text, body: "" };
+}
+const afterColon = (text: string) => splitColon(text).body;
+
 const MONTHS = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"];
 const NUMBERS: Record<string, number> = { bir: 1, iki: 2, üç: 3, dört: 4, beş: 5, altı: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10 };
 const num = (s: string) => NUMBERS[s] ?? Number(s);
@@ -79,7 +86,6 @@ export function parseDate(text: string, now: Date): string | null {
   return toLocalIso(day);
 }
 
-const afterColon = (text: string) => /[:：]\s*(.+)$/su.exec(text)?.[1]?.trim() ?? "";
 const splitList = (s: string) =>
   s.split(/[,;\n]|\s+ve\s+/u).map((p) => p.trim().replace(/[.]$/, "")).filter(Boolean).map(capitalize);
 
@@ -92,16 +98,32 @@ type Raw = Record<string, unknown>;
 const create = (message: string, box: Raw): Raw => ({ action: "create", message, box });
 const ask = (message: string): Raw => ({ action: "ask", message });
 
-function detectType(s: string): BoxType | null {
-  if (has(s, "geri say", "kaç gün", "ne kadar kaldı", "kaç saat kaldı")) return "countdown";
-  if (has(s, "pomodoro", "zamanlayıcı", "dakikalık", "kronometre")) return "timer";
-  if (has(s, "hava")) return "weather";
+const pairs = (s: string) => [...s.matchAll(/(\p{L}+)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)/gu)];
+/** "15 Ocak", "3 hafta sonra" gibi sayıyla yazılmış gün. Yalnız "yarın" ya da "bugün" geri sayım isteği sayılmaz. */
+const hasExplicitDate = (s: string) =>
+  new RegExp(`\\d{1,2}\\s+(${MONTHS.join("|")})|(?<!\\d)\\d{1,2}[./]\\d{1,2}[./]\\d{4}|${NUM}\\s+(gün|hafta|ay)\\s+sonra`, "u").test(s);
+
+function byKeyword(s: string): BoxType | null {
+  if (has(s, "geri say", "kaç gün", "ne kadar kaldı", "ne kadar var", "kaç saat kaldı")) return "countdown";
+  if (has(s, "pomodoro", "zamanlayıcı", "dakikalık", "kronometre") || (has(s, "sayaç", "kur", "say") && /\d+\s*(dakika|dk)/u.test(s))) return "timer";
+  if (has(s, "hava", "yağmur", "kar yağ", "sıcaklık", "kaç derece")) return "weather";
   if (has(s, "grafi")) return "chart";
   if (/https?:\/\//.test(s) || has(s, "link", "bağlantı", "kısayol", "site")) return "link";
-  if (has(s, "yapılacak", "liste", "görev", "todo")) return "todo";
+  if (has(s, "yapılacak", "yapacak", "liste", "görev", "todo")) return "todo";
   if (word(s, "not", "notu", "notum", "not al") || has(s, "nota ", "hatırlat")) return "note";
-  if (word(s, "saat", "saati", "saatini", "saatler")) return "clock";
   return null;
+}
+
+/** Önce komut kısmındaki kelimelere, sonra içeriğin biçimine bakar. İçerikteki kelimeler ("not al: hava güzel") türü belirlemez. */
+function detectType(s: string): BoxType | null {
+  const { head, body } = splitColon(s);
+  const type = /https?:\/\//.test(s) ? (byKeyword(head) ?? "link") : byKeyword(head);
+  if (type) return type;
+  if (pairs(body).length >= 2) return "chart";
+  if (hasExplicitDate(s)) return "countdown";
+  if (word(head, "saat", "saati", "saatini", "saatler")) return "clock";
+  if (/[,;]/.test(body) || has(head, "program", "plan")) return "todo";
+  return byKeyword(s);
 }
 
 function buildBox(type: BoxType, text: string, ctx: Context): Raw {
@@ -119,7 +141,7 @@ function buildBox(type: BoxType, text: string, ctx: Context): Raw {
       return create("Zamanlayıcıyı hazırladım.", { type, title: pomodoro ? "Pomodoro" : "Zamanlayıcı", minutes: m ? num(m[1]!) : 25 });
     }
     case "weather": {
-      const skip = /^(hava\p{L}*|durum\p{L}*|bugün\p{L}*|yarın\p{L}*|haftalık|günlük|nasıl|için|göster|koy|ekle|yap|olsun|değiştir|çevir|bana|bir|kutu\p{L}*|şehr\p{L}*|\d+|de|da|te|ta|nin|nın|nun|nün|in|ın|un|ün)$/u;
+      const skip = /^(hava\p{L}*|durum\p{L}*|bugün\p{L}*|yarın\p{L}*|haftalık|günlük|nasıl|için|yağ\p{L}*|kar|sıcaklık|derece|kaç|m[ıiuü]|var|göster|koy|ekle|yap|olsun|değiştir|çevir|bana|bir|kutu\p{L}*|şehr\p{L}*|\d+|de|da|te|ta|nin|nın|nun|nün|in|ın|un|ün)$/u;
       const city = words(text.replace(/['’]\p{L}+/gu, "")).filter((w) => !skip.test(w) && !findColor(w));
       if (!city.length) return ask("Hangi şehrin hava durumunu göstereyim?");
       const name = city.slice(0, 2).map(capitalize).join(" ");
@@ -138,7 +160,7 @@ function buildBox(type: BoxType, text: string, ctx: Context): Raw {
     }
     case "chart": {
       const source = afterColon(text) || text;
-      const data = [...source.matchAll(/(\p{L}+)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)/gu)].map((m) => ({
+      const data = pairs(source).map((m) => ({
         label: capitalize(m[1]!),
         value: Number(m[2]!.replace(",", ".")),
       }));
@@ -165,7 +187,11 @@ function buildBox(type: BoxType, text: string, ctx: Context): Raw {
     }
     case "todo": {
       const items = splitList(afterColon(text)).map((t) => ({ text: t, done: false }));
-      const title = has(s, "alışveriş") ? "Alışveriş" : has(s, "bugün") ? "Bugün yapılacaklar" : "Yapılacaklar";
+      const { head } = splitColon(text);
+      const h = lower(head);
+      const named = capitalize(head.replace(/\s+(yap|koy|ekle|oluştur|aç|hazırla)\p{L}*[.!]?$/iu, "").trim()).slice(0, 60);
+      const generic = has(h, "yapılacak", "yapacak", "liste", "görev", "todo") || !named;
+      const title = has(h, "alışveriş") ? "Alışveriş" : has(h, "bugün") ? "Bugün yapılacaklar" : generic ? "Yapılacaklar" : named;
       return create(items.length ? "Listeyi hazırladım." : "Boş listeyi açtım, maddeleri içine yazabilirsin.", { type, title, items });
     }
     case "note":
@@ -180,8 +206,8 @@ function findTarget(s: string, ctx: Context): Box | null {
   const scored = ctx.boxes.map((box) => {
     const title = words(box.def.title).filter((w) => w.length > 2 && has(s, w)).length;
     const stems: Record<BoxType, string[]> = {
-      note: ["not"], todo: ["liste", "yapılacak"], countdown: ["geri say"], link: ["bağlantı", "link"],
-      clock: ["saat"], weather: ["hava"], chart: ["grafi"], timer: ["zamanlayıcı", "pomodoro"],
+      note: ["not"], todo: ["liste", "yapılacak"], countdown: ["geri say", "saya[cç]"], link: ["bağlantı", "link"],
+      clock: ["saat"], weather: ["hava"], chart: ["grafi"], timer: ["zamanlayıcı", "pomodoro", "saya[cç]"],
     };
     return { box, score: title * 2 + Number(has(s, ...stems[box.def.type])) };
   });
@@ -191,13 +217,17 @@ function findTarget(s: string, ctx: Context): Box | null {
   return best === 0 && ctx.boxes.length === 1 ? ctx.boxes[0]! : null;
 }
 
+/** Yeni tarihte saat söylenmediyse eski saat korunur. */
+const keepTime = (box: Box, date: string | null) =>
+  date?.endsWith("T00:00") && box.def.type === "countdown" ? date.slice(0, 11) + box.def.target.slice(11) : date;
+
 function editBox(text: string, ctx: Context): Raw | null {
-  const s = lower(text);
+  const s = lower(splitColon(text).head);
   const wants = {
     remove: word(s, "sil", "silsene", "siler misin", "kaldır", "at"),
-    move: has(s, "taşı", "götür"),
-    grow: has(s, "büyüt", "büyüsün", "genişlet"),
-    shrink: has(s, "küçült", "küçülsün", "daralt"),
+    move: has(s, "taşı", "götür", "kaydır") || (has(s, "sağa", "sola", "yukarı", "aşağı", "üste", "alta") && word(s, "al", "çek", "geç", "gitsin")),
+    grow: has(s, "büyüt", "büyüsün", "genişlet", "daha büyük", "daha geniş"),
+    shrink: has(s, "küçült", "küçülsün", "daralt", "daha küçük", "daha dar"),
     progress: has(s, "ilerleme"),
     color: has(s, "yap", "olsun", "boya", "rengi") ? findColor(s) : null,
     append: has(s, "ekle", "yaz"),
@@ -207,7 +237,12 @@ function editBox(text: string, ctx: Context): Raw | null {
   const forms: Partial<Record<BoxType, string[]>> = {
     countdown: ["geri sayıma"], todo: ["listeye", "listeme", "yapılacaklara", "yapılacaklarıma"], note: ["nota", "notuma"], chart: ["grafiğe", "grafiği"],
   };
-  const newChart = detectType(s) === "chart" && /\d/.test(afterColon(text));
+  const isRedate = (b: Box) => b.def.type === "countdown" && words(b.def.title).some((w) => w.length > 3 && has(s, w.slice(0, -1)));
+  const redate = hasExplicitDate(s) && word(s, "yap", "olsun", "al", "değiştir", "ertele", "ertelendi") ? ctx.boxes.find(isRedate) : undefined;
+  if (redate && !ctx.focusId) {
+    return { action: "update", targetId: redate.id, message: "Tarihi değiştirdim.", box: { type: "countdown", target: keepTime(redate, parseDate(text, ctx.now)) } };
+  }
+  const newChart = detectType(lower(text)) === "chart" && /\d/.test(afterColon(text));
   const mentionsBox = ctx.focusId !== null || (!newChart && ctx.boxes.some((b) => has(s, ...(forms[b.def.type] ?? []).map((f) => `${f}(?!\\p{L})`))));
   const isEdit = (wants.remove && !wants.progress) || wants.move || wants.grow || wants.shrink || wants.rename || (mentionsBox || !detectType(s) ? wants.progress || wants.color || mentionsBox : wants.color && word(s, "yap", "boya"));
   if (!isEdit || !ctx.boxes.length) return null;
@@ -244,7 +279,7 @@ function editBox(text: string, ctx: Context): Raw | null {
   if (def.type === "countdown") {
     if (wants.progress) return update(wants.remove ? "İlerleme çubuğunu kaldırdım." : "İlerleme çubuğunu ekledim.", { showProgress: !wants.remove });
     const date = parseDate(text, ctx.now);
-    if (date) return update("Tarihi değiştirdim.", { target: date });
+    if (date) return update("Tarihi değiştirdim.", { target: keepTime(target, date) });
   }
   if (wants.append || afterColon(text)) {
     const body = afterColon(text) || text.replace(/^.*?(?:listeye|listeme|nota|notuma|yapılacaklar\p{L}*)\s+/iu, "").replace(/\s*(?:ekle|yaz)\p{L}*[.!]?\s*$/iu, "").trim();
@@ -273,7 +308,7 @@ export function askLocal(input: string, ctx: Context): Decision {
       action: "reject",
       message: `Anahtarsız modda bunu çıkaramadım. Yapabildiklerim: ${Object.values(CATALOG).map((c) => lower(c.label)).join(", ")}.`,
     };
-  const color = raw.action === "create" ? findColor(lower(text)) : null;
+  const color = raw.action === "create" ? findColor(lower(splitColon(text).head)) : null;
   if (color && COLORS.includes(color)) (raw.box as Raw).color = color;
   return parseDecision(raw, ctx);
 }
