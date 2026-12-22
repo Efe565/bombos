@@ -31,7 +31,7 @@ async function ask(intent: string): Promise<Decision | string> {
         console.error(error.message);
         process.exit(1);
       }
-      if (error.code !== "quota" || attempt === 2) return `${error.code}: ${error.detail.slice(0, 120)}`;
+      if (error.code !== "quota" || attempt === 2) return `${error.code}: ${error.detail.replaceAll(key!, "***").slice(0, 120)}`; // hata metni anahtarı içerebilir
       await sleep(15_000);
     }
   }
