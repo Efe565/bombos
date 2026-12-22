@@ -1,0 +1,76 @@
+{
+  "now": "2026-12-22T10:00",
+  "timezone": "Europe/Istanbul",
+  "about": "check: karşılaştırılan alanlar. Başlık ve boyut modele göre değişebileceği için yalnızca önemli olduğu yerde denetlenir; type her zaman denetlenir.",
+  "cases": [
+    {
+      "id": "countdown-final",
+      "intent": "15 Ocak 2027 saat 9'daki final sınavıma geri sayım koy",
+      "expected": { "type": "countdown", "title": "Final sınavı", "color": "coral", "w": 4, "h": 3, "target": "2027-01-15T09:00", "showProgress": false },
+      "check": ["target", "showProgress"]
+    },
+    {
+      "id": "todo-bos",
+      "intent": "Bugünkü yapılacaklarım",
+      "expected": { "type": "todo", "title": "Bugün yapılacaklar", "color": "paper", "w": 3, "h": 4, "items": [] },
+      "check": ["items"]
+    },
+    {
+      "id": "weather-istanbul",
+      "intent": "İstanbul hava durumu",
+      "expected": { "type": "weather", "title": "İstanbul hava durumu", "color": "blue", "w": 4, "h": 3, "city": "İstanbul", "days": 3 },
+      "check": ["city"]
+    },
+    {
+      "id": "todo-alisveris",
+      "intent": "Alışveriş listesi yap: süt, ekmek, yumurta",
+      "expected": {
+        "type": "todo", "title": "Alışveriş", "color": "paper", "w": 3, "h": 4,
+        "items": [{ "text": "Süt", "done": false }, { "text": "Ekmek", "done": false }, { "text": "Yumurta", "done": false }]
+      },
+      "check": ["items"]
+    },
+    {
+      "id": "note-toplanti",
+      "intent": "Not al: proje sunumu için slaytları Ayşe hazırlayacak",
+      "expected": { "type": "note", "title": "Not", "color": "yellow", "w": 3, "h": 3, "text": "Proje sunumu için slaytları Ayşe hazırlayacak" },
+      "check": ["text"]
+    },
+    {
+      "id": "clock-tokyo",
+      "intent": "Tokyo saatini göster",
+      "expected": { "type": "clock", "title": "Tokyo saati", "color": "ink", "w": 3, "h": 2, "timezone": "Asia/Tokyo", "showSeconds": false },
+      "check": ["timezone", "showSeconds"]
+    },
+    {
+      "id": "link-ikili",
+      "intent": "GitHub ve YouTube için kısayol koy",
+      "expected": {
+        "type": "link", "title": "Bağlantılar", "color": "pink", "w": 3, "h": 3,
+        "links": [{ "label": "GitHub", "url": "https://github.com" }, { "label": "YouTube", "url": "https://www.youtube.com" }]
+      },
+      "check": ["links"]
+    },
+    {
+      "id": "chart-calisma",
+      "intent": "Çalışma saatlerimin çubuk grafiği: pazartesi 2, salı 3,5, çarşamba 5",
+      "expected": {
+        "type": "chart", "title": "Çalışma saatlerim", "color": "paper", "w": 5, "h": 4, "chartKind": "bar", "unit": "saat",
+        "data": [{ "label": "Pazartesi", "value": 2 }, { "label": "Salı", "value": 3.5 }, { "label": "Çarşamba", "value": 5 }]
+      },
+      "check": ["chartKind", "data"]
+    },
+    {
+      "id": "timer-pomodoro",
+      "intent": "25 dakikalık pomodoro",
+      "expected": { "type": "timer", "title": "Pomodoro", "color": "green", "w": 3, "h": 3, "minutes": 25 },
+      "check": ["minutes"]
+    },
+    {
+      "id": "countdown-goreli",
+      "intent": "3 hafta sonraki tatile geri sayım, ilerleme çubuğu da olsun, sarı renkte",
+      "expected": { "type": "countdown", "title": "Tatil", "color": "yellow", "w": 4, "h": 3, "target": "2027-01-12T00:00", "showProgress": true },
+      "check": ["target", "showProgress", "color"]
+    }
+  ]
+}

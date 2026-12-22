@@ -1,0 +1,270 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Gemini isteği deterministiktir > model, sıcaklık, seed ve şema sabittir 1`] = `
+{
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "enum": [
+        "create",
+        "update",
+        "move",
+        "resize",
+        "delete",
+        "ask",
+        "reject",
+      ],
+      "type": "string",
+    },
+    "box": {
+      "additionalProperties": false,
+      "description": "create ve update için kutu tanımı. Türün kullanmadığı alanlar null.",
+      "properties": {
+        "chartKind": {
+          "enum": [
+            "bar",
+            "line",
+            null,
+          ],
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "city": {
+          "description": "weather",
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "color": {
+          "enum": [
+            "paper",
+            "yellow",
+            "coral",
+            "pink",
+            "green",
+            "blue",
+            "ink",
+            null,
+          ],
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "data": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+              },
+              "value": {
+                "type": "number",
+              },
+            },
+            "required": [
+              "label",
+              "value",
+            ],
+            "type": "object",
+          },
+          "type": [
+            "array",
+            "null",
+          ],
+        },
+        "days": {
+          "description": "weather: 1-5",
+          "type": [
+            "integer",
+            "null",
+          ],
+        },
+        "h": {
+          "type": [
+            "integer",
+            "null",
+          ],
+        },
+        "items": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "done": {
+                "type": "boolean",
+              },
+              "text": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "text",
+              "done",
+            ],
+            "type": "object",
+          },
+          "type": [
+            "array",
+            "null",
+          ],
+        },
+        "links": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+              },
+              "url": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "label",
+              "url",
+            ],
+            "type": "object",
+          },
+          "type": [
+            "array",
+            "null",
+          ],
+        },
+        "minutes": {
+          "description": "timer: 1-180",
+          "type": [
+            "integer",
+            "null",
+          ],
+        },
+        "showProgress": {
+          "description": "countdown",
+          "type": [
+            "boolean",
+            "null",
+          ],
+        },
+        "showSeconds": {
+          "description": "clock",
+          "type": [
+            "boolean",
+            "null",
+          ],
+        },
+        "start": {
+          "description": "countdown ilerleme çubuğunun başlangıcı: YYYY-AA-GGTSS:DD",
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "target": {
+          "description": "countdown: YYYY-AA-GGTSS:DD, yerel saat",
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "text": {
+          "description": "note",
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "timezone": {
+          "description": "clock: IANA adı, örn. Europe/Istanbul",
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "title": {
+          "type": "string",
+        },
+        "type": {
+          "enum": [
+            "note",
+            "todo",
+            "countdown",
+            "link",
+            "clock",
+            "weather",
+            "chart",
+            "timer",
+          ],
+          "type": "string",
+        },
+        "unit": {
+          "description": "chart: değerlerin birimi",
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "w": {
+          "type": [
+            "integer",
+            "null",
+          ],
+        },
+      },
+      "required": [
+        "type",
+        "title",
+      ],
+      "type": [
+        "object",
+        "null",
+      ],
+    },
+    "h": {
+      "description": "resize için yeni yükseklik.",
+      "type": [
+        "integer",
+        "null",
+      ],
+    },
+    "message": {
+      "description": "Kullanıcıya tek kısa Türkçe cümle.",
+      "type": "string",
+    },
+    "targetId": {
+      "description": "update, move, resize ve delete için var olan kutunun id'si.",
+      "type": [
+        "string",
+        "null",
+      ],
+    },
+    "w": {
+      "description": "resize için yeni genişlik.",
+      "type": [
+        "integer",
+        "null",
+      ],
+    },
+    "x": {
+      "description": "move için yeni sütun.",
+      "type": [
+        "integer",
+        "null",
+      ],
+    },
+    "y": {
+      "description": "move için yeni satır.",
+      "type": [
+        "integer",
+        "null",
+      ],
+    },
+  },
+  "required": [
+    "action",
+    "message",
+  ],
+  "type": "object",
+}
+`;
