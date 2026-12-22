@@ -2,7 +2,7 @@
 
 Boş bir tuval. Ne istediğini yazarsın, yapay zekâ kutusunu önerir, beğenirsen tuvale sabitlersin. Zamanla sana özel bir sayfaya dönüşür.
 
-**Canlı:** https://efe565.github.io/bombos/ · **Demo videosu (1 dk):** https://efe565.github.io/bombos/demo.webm
+**Canlı:** https://efe565.github.io/bombos/ · **Demo videosu (1 dk):** [YouTube](https://youtu.be/vHAKXuocZoY) ya da [doğrudan dosya](https://efe565.github.io/bombos/demo.webm)
 
 ![Sekiz tür kutunun olduğu dolu tuval](docs/dolu-tuval.png)
 
