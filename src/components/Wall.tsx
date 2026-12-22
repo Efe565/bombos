@@ -38,7 +38,8 @@ export function Wall({ user, onLogout }: { user: string; onLogout: () => void })
   const [moving, setMoving] = useState(false);
   const request = useRef<AbortController | null>(null);
 
-  const { width, containerRef, mounted } = useContainerWidth();
+  // Genişlik ölçülmeden çizilmez; yoksa kutular açılışta varsayılan 1280 pikselden yerine kayar.
+  const { width, containerRef, mounted } = useContainerWidth({ measureBeforeMount: true });
   const view: View = width < 700 ? "narrow" : "wide";
   const shown = draft?.boxes ?? boxes;
   const target = shown.find((b) => b.id === targetId) ?? null;

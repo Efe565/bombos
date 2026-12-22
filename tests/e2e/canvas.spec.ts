@@ -143,3 +143,26 @@ test("telefonda yatay taşma olmaz, onay düğmeleri görünür", async ({ page 
   await expect(keep(page)).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
+
+for (const width of [1280, 375]) {
+  test(`sayfa açılırken kutu yerinden oynamaz (${width}px)`, async ({ page }) => {
+    // Her karede kutunun yerini not eder; tek bir yer görülmeli.
+    await page.addInitScript(() => {
+      const seen = new Set<string>();
+      Object.assign(window, { seen });
+      const look = () => {
+        const r = document.querySelector("#kutu-k2 article")?.getBoundingClientRect();
+        if (r) seen.add([r.x, r.y, r.width, r.height].map(Math.round).join(" "));
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await page.setViewportSize({ width, height: 800 });
+    await register(page);
+    await add(page, "Not al: süt al");
+    await add(page, "İstanbul hava durumu");
+    await page.reload();
+    await expect(boxOf(page, /Hava durumu/)).toContainText("Hissedilen");
+    expect(await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen])).toHaveLength(1);
+  });
+}

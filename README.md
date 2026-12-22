@@ -80,7 +80,7 @@ npm run test:golden:live  # golden set'i gerçek Gemini'ye sorar (.env içinde G
 | Birim testleri | 95/95 |
 | Golden set, kural motoru: şema ve tür | 10/10 |
 | Golden set, kural motoru: tanımın tamamı | 10/10 |
-| Tarayıcı testleri (3'ü ekran görüntüsü) | 22/22 |
+| Tarayıcı testleri (3'ü ekran görüntüsü) | 24/24 |
 | Golden set, gerçek Gemini | **Henüz çalıştırılmadı**, anahtar gerekiyor |
 
 Kural motorunun 10/10 alması beklenir, çünkü kurallar bu tür cümleler için yazıldı. Yapay zekânın başarısını ölçen test `test:golden:live`'dır; sonucu `tests/golden-live.md` dosyasına yazar. Tarayıcı testlerinde Gemini ve hava durumu yanıtları taklittir.
